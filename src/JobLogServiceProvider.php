@@ -86,7 +86,9 @@ class JobLogServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->app->afterResolving(Schedule::class, function (Schedule $instance) use ($schedule) {
+        // Another provider may already have resolved Schedule during its own boot (a scheduler
+        // package registering its commands): plain afterResolving would then never fire.
+        $this->callAfterResolving(Schedule::class, function (Schedule $instance) use ($schedule) {
             $days = config('joblog.cleanup.days', 30);
             $time = config('joblog.cleanup.time', '03:00');
 
