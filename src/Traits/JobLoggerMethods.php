@@ -132,9 +132,10 @@ trait JobLoggerMethods
 
         $endTime = $finishedAt ?? Carbon::now();
 
-        // Cast explicitly: diffInSeconds returns a float, and a sub-second
+        // Carbon 3 diffInSeconds() is signed (from the caller to the argument), so the earlier
+        // date has to be the caller. Cast explicitly: it returns a float, and a sub-second
         // runtime would otherwise trigger an implicit float→int deprecation.
-        return (int) $endTime->diffInSeconds($model->started_at);
+        return (int) $model->started_at->diffInSeconds($endTime);
     }
 
     public function updateStatus(JobLogStatus $status, ?\Throwable $exception = null): self
